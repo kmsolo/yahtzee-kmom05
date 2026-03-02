@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Yahtzee kmom03</title>
+    <style>
+        body { font-family: Arial; max-width: 900px; margin: 50px auto; padding: 20px; }
+        .dice { display: inline-block; width: 80px; height: 80px; margin: 10px; 
+                text-align: center; line-height: 80px; font-size: 32px; 
+                border: 4px solid #333; border-radius: 15px; cursor: pointer; 
+                background: white; font-weight: bold; }
+        .dice.held { background: yellow; border-color: #ff9800; box-shadow: 0 0 10px orange; }
+        .btn { padding: 12px 20px; margin: 5px; background: #4CAF50; color: white; 
+               border: none; border-radius: 8px; cursor: pointer; font-size: 16px; text-decoration: none; display: inline-block; }
+        .btn:hover { background: #45a049; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        .status { font-size: 24px; margin: 20px 0; color: #333; }
+        .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+        h3 { color: #333; margin: 20px 0 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎲 YAHTZEE - kmom03</h1>
+    
+    <div class="status">Kast kvar: {{ hand.throws_left }} / 3</div>
+    
+    <form action="/roll" style="margin: 20px 0;">
+        <button class="btn" {% if hand.throws_left == 0 %}disabled{% endif %}>
+            🎲 RULLA TÄRNINGAR
+        </button>
+    </form>
+    
+    <!-- TÄRNINGAR -->
+    <div style="text-align: center;">
+        <div class="dice {% if hand.held[0] %}held{% endif %}" onclick="window.location.href='/hold/0'">
+            {% if hand.get_values()[0] == 0 %}❓{% else %}{{ '⚀⚁⚂⚃⚄⚅'[hand.get_values()[0]-1] }}{% endif %}
+        </div>
+        <div class="dice {% if hand.held[1] %}held{% endif %}" onclick="window.location.href='/hold/1'">
+            {% if hand.get_values()[1] == 0 %}❓{% else %}{{ '⚀⚁⚂⚃⚄⚅'[hand.get_values()[1]-1] }}{% endif %}
+        </div>
+        <div class="dice {% if hand.held[2] %}held{% endif %}" onclick="window.location.href='/hold/2'">
+            {% if hand.get_values()[2] == 0 %}❓{% else %}{{ '⚀⚁⚂⚃⚄⚅'[hand.get_values()[2]-1] }}{% endif %}
+        </div>
+        <div class="dice {% if hand.held[3] %}held{% endif %}" onclick="window.location.href='/hold/3'">
+            {% if hand.get_values()[3] == 0 %}❓{% else %}{{ '⚀⚁⚂⚃⚄⚅'[hand.get_values()[3]-1] }}{% endif %}
+        </div>
+        <div class="dice {% if hand.held[4] %}held{% endif %}" onclick="window.location.href='/hold/4'">
+            {% if hand.get_values()[4] == 0 %}❓{% else %}{{ '⚀⚁⚂⚃⚄⚅'[hand.get_values()[4]-1] }}{% endif %}
+        </div>
+    </div>
+    <!-- Efter tärningarna, lägg till: -->
+<div style="margin-top:30px;">
+    <h3>ÖVRE sektion:</h3>
+    <a href="/score/ones">1:or</a> <a href="/score/twos">2:or</a>
+    <a href="/score/threes">3:or</a> <a href="/score/fours">4:or</a>
+    <a href="/score/fives">5:or</a> <a href="/score/sixes">6:or</a>
+    
+    <h3>UNDRE sektion:</h3>
+    <a href="/score/three_kind">Triss</a> <a href="/score/four_kind">Fyrtal</a>
+    <a href="/score/full_house">Kåk</a> 
+    <a href="/score/small_straight">Liten stege</a>
+    <a href="/score/large_straight">Stor stege</a>
+    <a href="/score/yahtzee">Yatzy (50p)</a> <a href="/score/chance">Chans</a>
+</div>
+
+    <h3>Poäng:</h3>
+<a href="/score/1or">1:or</a> <a href="/score/2or">2:or</a> 
+<a href="/score/3or">3:or</a> <a href="/score/4or">4:or</a>
+<a href="/score/5or">5:or</a> <a href="/score/6or">6:or</a>
+
+    
+    <!-- POÄNGKATEGORIER -->
+    {% if hand.throws_left < 3 %}
+    <div class="score-grid">
+        <h3>Övre sektion:</h3>
+        <a href="/score/1" class="btn">1:or<br>({{ hand.get_values()[0] == 1 + hand.get_values()[1] == 1 + hand.get_values()[2] == 1 + hand.get_values()[3] == 1 + hand.get_values()[4] == 1 }})</a>
+        <a href="/score/2" class="btn">2:or</a>
+        <a href="/score/3" class="btn">3:or</a>
+        <a href="/score/4" class="btn">4:or</a>
+        <a href="/score/5" class="btn">5:or</a>
+        <a href="/score/6" class="btn">6:or</a>
+    </div>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/reset" class="btn">🔄 NYTT SPEL</a>
+    </div>
+</body>
+</html>

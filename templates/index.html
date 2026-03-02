@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+  <head>
+    <title>kmom02 - Yahtzee Tärningar</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🎲 kmom02 - Tärningar & OOP</h1>
+        <p>Demonstration av Dice, Hand och ScoreBoard-klasser</p>
+      </header>
+
+      <div class="demo-grid">
+        <!-- TÄRNING -->
+        <section class="demo-card">
+          <h2>🎯 Enkel Tärning</h2>
+          <div class="dice-big">{{ dice }}</div>
+          <p><code>Dice().roll()</code></p>
+        </section>
+
+        <!-- HAND -->
+        <section class="demo-card">
+          <h2>✋ Tärningshand</h2>
+          <p>{{ hand }}</p>
+          <p><code>Hand().roll()</code></p>
+        </section>
+
+        <!-- POÄNG -->
+        <section class="demo-card">
+          <h2>📊 Övre sektion</h2>
+          <table>
+            <tr>
+              <th>1:or</th>
+              <td>{{ scores.ones }}</td>
+            </tr>
+            <tr>
+              <th>2:or</th>
+              <td>{{ scores.twos }}</td>
+            </tr>
+            <tr>
+              <th>3:or</th>
+              <td>{{ scores.threes }}</td>
+            </tr>
+            <tr>
+              <th>4:or</th>
+              <td>{{ scores.fours }}</td>
+            </tr>
+            <tr>
+              <th>5:or</th>
+              <td>{{ scores.fives }}</td>
+            </tr>
+            <tr>
+              <th>6:or</th>
+              <td>{{ scores.sixes }}</td>
+            </tr>
+          </table>
+          <div class="total">
+            Total: {{ total_upper }} {% if bonus > 0 %}
+            <span class="bonus">🎉 +{{ bonus }} bonus!</span>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        <h3>🔧 Klassstruktur</h3>
+        <br />
+        <pre><code>Dice → Hand (komposition) → ScoreBoard (metoder)</code></pre>
+        <p>OOPython kmom02 - {{ "Kenta" }}</p>
+      </footer>
+    </div>
+  </body>
+</html>

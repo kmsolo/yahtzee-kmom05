@@ -1,0 +1,167 @@
+ KMOM05 - FULLSTÄNDIGT YAHTZEE (13 kategorier + bonus)
+Utöka din fungerande kmom04 till OFFICIELLT Yahtzee!
+
+Steg 1: Komplett scoreboard.py (alla 13 kategorier)
+python
+# scoreboard.py
+from collections import Counter
+
+class ScoreBoard:
+    def __init__(self):
+        self.scores = {
+            # ÖVRE sektion
+            'ones': None, 'twos': None, 'threes': None, 'fours': None,
+            'fives': None, 'sixes': None,
+            # UNDRA sektion  
+            'three_kind': None, 'four_kind': None,
+            'full_house': None, 'small_straight': None,
+            'large_straight': None, 'yahtzee': None, 'chance': None
+        }
+        self.bonus = 0
+    
+    def upper_total(self):
+        return sum(self.scores.get(cat, 0) for cat in 
+                  ['ones','twos','threes','fours','fives','sixes'])
+    
+    def update_bonus(self):
+        if self.upper_total() >= 63:
+            self.bonus = 35
+    
+    def calculate(self, category, values):
+        if self.scores[category] is not None:
+            return 0  # Redan använd
+        
+        counts = Counter(values)
+        score = 0
+        
+        # ÖVRE SEKTION
+        if category == 'ones': score = values.count(1) * 1
+        elif category == 'twos': score = values.count(2) * 2
+        elif category == 'threes': score = values.count(3) * 3
+        elif category == 'fours': score = values.count(4) * 4
+        elif category == 'fives': score = values.count(5) * 5
+        elif category == 'sixes': score = values.count(6) * 6
+        
+        # UNDRA SEKTION
+        elif category == 'three_kind':
+            score = sum(values) if max(counts.values()) >= 3 else 0
+        elif category == 'four_kind':
+            score = sum(values) if max(counts.values()) >= 4 else 0
+        elif category == 'full_house':
+            score = 25 if sorted(counts.values()) == [2, 3] else 0
+        elif category == 'small_straight':
+            unique = sorted(set(values))
+            score = 30 if len(unique) >= 4 and any(
+                unique[i+3] == unique[i]+3 for i in range(len(unique)-3)
+            ) else 0
+        elif category == 'large_straight':
+            score = 40 if sorted(set(values)) in [[1,2,3,4,5], [2,3,4,5,6]] else 0
+        elif category == 'yahtzee':
+            score = 50 if max(counts.values()) == 5 else 0
+        elif category == 'chance':
+            score = sum(values)
+        
+        self.scores[category] = score
+        self.update_bonus()
+        return score
+    
+    def total(self):
+        return self.upper_total() + self.bonus + sum(
+            self.scores.get(cat, 0) for cat in self.scores 
+            if cat not in ['ones','twos','threes','fours','fives','sixes']
+        )
+    
+    def to_dict(self):
+        return {
+            'scores': self.scores,
+            'bonus': self.bonus,
+            'total': self.total()
+        }
+    
+    @classmethod
+    def from_dict(cls, data):
+        sb = cls()
+        sb.scores = data['scores']
+        sb.bonus = data['bonus']
+        return sb
+Steg 2: Uppdatera yahtzee_app.py
+python
+# BYT UT get_game() och lägg till alla kategorier i rutter:
+
+def get_game():
+    if 'hand' not in session: session['hand'] = Hand().to_dict()
+    if 'board' not in session: session['board'] = ScoreBoard().to_dict()
+    return Hand.from_dict(session['hand']), ScoreBoard.from_dict(session['board'])
+
+@app.route('/score/<category>')
+def score(category):
+    hand, board = get_game()
+    points = board.calculate(category, hand.get_values())
+    
+    hand.reset_round()
+    session['hand'] = hand.to_dict()
+    session['board'] = board.to_dict()
+    
+    return f"""
+    <h1>🎉 {category.replace('_', ' ').title()}: {points} poäng!</h1>
+    <p>Total: {board.total()} poäng</p>
+    <a href='/'>Ny omgång</a>
+    """
+Steg 3: Komplett game.html med alla 13 kategorier
+xml
+<!-- Efter tärningarna, lägg till: -->
+<div style="margin-top:30px;">
+    <h3>ÖVRE sektion:</h3>
+    <a href="/score/ones">1:or</a> <a href="/score/twos">2:or</a>
+    <a href="/score/threes">3:or</a> <a href="/score/fours">4:or</a>
+    <a href="/score/fives">5:or</a> <a href="/score/sixes">6:or</a>
+    
+    <h3>UNDRE sektion:</h3>
+    <a href="/score/three_kind">Triss</a> <a href="/score/four_kind">Fyrtal</a>
+    <a href="/score/full_house">Kåk</a> 
+    <a href="/score/small_straight">Liten stege</a>
+    <a href="/score/large_straight">Stor stege</a>
+    <a href="/score/yahtzee">Yatzy (50p)</a> <a href="/score/chance">Chans</a>
+</div>
+Steg 4: TESTA alla funktioner:
+text
+1. Rulla → Håll några tärningar
+2. Testa alla kategorier:
+   - 1:or, 2:or... (övre ✓)
+   - Triss (3 samma ✓)
+   - Kåk (3+2 ✓) 
+   - Yatzy (5 samma = 50p ✓)
+3. Övre total ≥63 → BONUS 35p ✓
+4. Poäng SPARAS mellan omgångar ✓
+🚀 KÖR:
+text
+1. Ersätt scoreboard.py med komplett version
+2. Uppdatera yahtzee_app.py 
+3. Uppdatera game.html med alla knappar
+4. python yahtzee_app.py
+✅ Skriv:
+text
+"KMOM05 FULLSTÄNDIGT YAHTZEE FUNKAR!"
+Då är du redo för:
+
+🎨 Snygg design
+
+🧪 Unittest-tester
+
+📊 Me-sida + diagram
+
+🎓 Inlämning!
+
+FULL Yahtzee-mästare! 🏆🎲
+
+Follow-ups
+
+Hur implementerar jag alla 13 poängkategorier i koden
+
+Hur hanterar jag övre sektion bonus i kmom05
+
+Vilka skillnader mellan svensk Yatzy och Yahtzee
+
+Hur fixar jag buggar i fullständigt Yahtzee spel
+
+Exempel på poängberäkning för kåk och stegar

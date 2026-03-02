@@ -1,0 +1,9 @@
+{
+  "emmet.includeLanguages": {
+    "html": "jinja-html"
+  },
+  "files.associations": {
+    "*.html": "jinja-html"
+  },
+  "python.defaultInterpreterPath": "./venv/bin/python"
+}
